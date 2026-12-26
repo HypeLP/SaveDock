@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["core", "cli", "app"]
+
+[workspace.package]
+version = "2.0.0-alpha.1"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+repository = "https://github.com/HypeLP/SaveDock"
+authors = ["HypeLP"]
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Hashing, decompression and catalog parsing are unusably slow without optimisation.
+[profile.dev.package]
+blake3.opt-level = 3
+miniz_oxide.opt-level = 3
+serde_json.opt-level = 3
+sha1.opt-level = 3
+sha2.opt-level = 3
+zstd-sys.opt-level = 3

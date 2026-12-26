@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The window talks to SaveDock's own commands only.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

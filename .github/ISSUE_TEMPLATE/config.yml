@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/HypeLP/SaveDock/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: Missing game or wrong save path
+    url: https://github.com/mtkennerly/ludusavi-manifest
+    about: Save locations come from the Ludusavi Manifest.

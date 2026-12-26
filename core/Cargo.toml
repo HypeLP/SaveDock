@@ -1,0 +1,29 @@
+[package]
+name = "savedock-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Finds PC game saves and keeps versioned backups of them, with restore and undo."
+publish = false
+
+[dependencies]
+blake3 = "1"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6"
+flate2 = "1"
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+thiserror = "2"
+winreg = "0.55"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+zstd = "0.13"
+
+[dev-dependencies]
+tempfile = "3"

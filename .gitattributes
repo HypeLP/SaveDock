@@ -1,0 +1,9 @@
+# Sources are stored and checked out with LF; all tools used on Windows handle it.
+* text=auto eol=lf
+
+*.gz binary
+*.png binary
+*.ico binary
+*.exe binary
+
+Cargo.lock linguist-generated

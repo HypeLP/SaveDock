@@ -1,0 +1,14 @@
+[package]
+name = "savedock-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Command line for trying out the SaveDock core without the user interface."
+publish = false
+
+[dependencies]
+savedock-core = { path = "../core" }
+serde_json = "1"

@@ -1,0 +1,67 @@
+name: Release
+
+# Publishes a GitHub release for a tag such as v2.0.0. The binaries are not code signed,
+# so Windows SmartScreen or Smart App Control may warn about or block them.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - name: Check that the tag matches the version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $metadata = cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = ($metadata.packages | Where-Object name -eq 'savedock').version
+          if ($env:TAG -cne "v$version") {
+            Write-Host "::error::Tag $env:TAG does not match version $version from Cargo.toml."
+            exit 1
+          }
+      - name: Build
+        shell: pwsh
+        run: ./scripts/build.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: target/package/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: package
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = @(Get-ChildItem package -File | ForEach-Object FullName)
+          $options = @('--verify-tag', '--generate-notes')
+          if ($env:TAG.Contains('-')) { $options += '--prerelease' }
+          gh release create $env:TAG @files @options
+          exit $LASTEXITCODE

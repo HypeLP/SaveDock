@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SaveDock",
+  "identifier": "io.github.hypelp.savedock",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "SaveDock",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 720,
+        "minHeight": 520,
+        "theme": "Dark",
+        "backgroundColor": "#151619"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' http://cover.localhost; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "publisher": "HypeLP",
+    "homepage": "https://github.com/HypeLP/SaveDock",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "copyright": "Copyright (c) 2026 HypeLP",
+    "category": "Utility",
+    "shortDescription": "Back up and restore PC game saves",
+    "longDescription": "SaveDock finds the saves of your PC games on Windows, keeps versioned backups of them and restores any version, with undo.",
+    "useLocalToolsDir": true,
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}
