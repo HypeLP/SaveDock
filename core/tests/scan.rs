@@ -8,6 +8,12 @@ use savedock_core::{
 };
 use tempfile::TempDir;
 
+/// The scanner compares real folder names, but `TEMP` may be a short 8.3 path such as `RUNNER~1`.
+fn temp_dir() -> TempDir {
+    let folder = text(&fs::canonicalize(std::env::temp_dir()).unwrap());
+    TempDir::new_in(folder.trim_start_matches(r"\\?\")).unwrap()
+}
+
 fn put(root: &TempDir, path: &str, content: &str) -> String {
     let path = root.path().join(path.replace('/', "\\"));
     fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -44,7 +50,7 @@ fn install(name: &str, store: Store, id: &str, folder: String) -> Install {
 
 #[test]
 fn resolves_catalog_rules() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     put(&root, "user/Documents/Alpha/slot1/a.sav", "1");
     put(&root, "user/Documents/Alpha/slot1/a.log", "1");
     put(&root, "user/Documents/Alpha/backup/deep/b.sav", "1");
@@ -95,7 +101,7 @@ fn resolves_catalog_rules() {
 
 #[test]
 fn same_name_with_another_steam_id_does_not_match() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     put(&root, "games/Doom/save.dat", "1");
     let catalog =
         Catalog::from_json(br#"[{"name":"Doom","names":["Doom"],"steam":["1"],"files":[{"path":"<base>/*.dat"}]}]"#)
@@ -126,7 +132,7 @@ fn listed(root: &TempDir, catalog: &str, installs: Vec<Install>) -> Vec<String> 
 
 #[test]
 fn launcher_folders_are_no_installations() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     let steam = text(Path::new(&put(&root, "steam/steam.exe", "")).parent().unwrap());
     let game = text(Path::new(&put(&root, "steam/steamapps/common/Game/game.exe", "")).parent().unwrap());
     let installs = vec![install("Steam", Store::Other, "x", steam.clone()), install("Game", Store::Steam, "5", game)];
@@ -138,7 +144,7 @@ fn launcher_folders_are_no_installations() {
 
 #[test]
 fn programs_without_saves_are_not_games() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     let program = text(Path::new(&put(&root, "programs/Obsidian/Obsidian.exe", "")).parent().unwrap());
     let catalog = r#"[{"name":"Obsidian","names":["Obsidian"],"files":[{"path":"<base>/Saved Games"}]}]"#;
     let installs = vec![install("Obsidian", Store::Other, "x", program)];
@@ -150,7 +156,7 @@ fn programs_without_saves_are_not_games() {
 
 #[test]
 fn reads_steam_libraries() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     let library = root.path().join("second");
     let escaped = text(&library).replace('\\', r"\\");
     put(
@@ -171,7 +177,7 @@ fn reads_steam_libraries() {
 
 #[test]
 fn reads_epic_manifests_without_addons() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     let game = text(Path::new(&put(&root, "games/Epic/game.exe", "")).parent().unwrap());
     let addon = text(Path::new(&put(&root, "games/Addon/x", "")).parent().unwrap());
     let item = |id: &str, folder: &str, parent: &str| {
@@ -188,7 +194,7 @@ fn reads_epic_manifests_without_addons() {
 
 #[test]
 fn reads_xbox_config() {
-    let root = TempDir::new().unwrap();
+    let root = temp_dir();
     put(
         &root,
         "XboxGames/Cool Game/Content/MicrosoftGame.config",
